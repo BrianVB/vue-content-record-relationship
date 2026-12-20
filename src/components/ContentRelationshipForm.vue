@@ -159,7 +159,7 @@ const searchCount = ref(0);
  */
 const picked = ref<OtherContent | string | null>(null);
 
-const searchQuery = useContentSearchQuery(
+const contentSearchQuery = useContentSearchQuery(
     () => ({ search: searchPhrase.value }),
     () => isNew && searchPhrase.value.trim() !== ''
 );
@@ -169,7 +169,7 @@ const searchQuery = useContentSearchQuery(
  */
 const suggestions = computed<OtherContent[]>(() => {
     void searchCount.value;
-    return (searchQuery.data.value?.records ?? [])
+    return (contentSearchQuery.data.value?.records ?? [])
         .filter(record => record.id !== props.contentId)
         .map(record => ({
             id: record.id,
@@ -329,7 +329,7 @@ const errors = computed(() =>
                 v-model="picked"
                 class="content-relationship-form__other"
                 :suggestions="suggestions"
-                :loading="searchQuery.isFetching.value"
+                :loading="contentSearchQuery.isFetching.value"
                 option-label="name"
                 placeholder="Start typing an entry's name…"
                 aria-label="Related entry"

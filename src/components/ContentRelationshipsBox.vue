@@ -38,24 +38,24 @@ const queryClient = useQueryClient();
  */
 const contentId = computed(() => props.contentDataModel.attributes.id);
 
-const relationshipsQuery = useContentRelationshipsQuery(contentId);
+const contentRelationshipsQuery = useContentRelationshipsQuery(contentId);
 const relationshipTypesQuery = useRelationshipTypesQuery(() => contentId.value !== null);
-const settingsQuery = useContentRelationshipTypeSettingsQuery();
-const defaultsQuery = useDefaultRelationshipTypesQuery();
+const contentRelationshipTypeSettingsQuery = useContentRelationshipTypeSettingsQuery();
+const defaultRelationshipTypesQuery = useDefaultRelationshipTypesQuery();
 
 const loading = computed(
     () =>
-        relationshipsQuery.isLoading.value ||
+        contentRelationshipsQuery.isLoading.value ||
         relationshipTypesQuery.isLoading.value ||
-        settingsQuery.isLoading.value ||
-        defaultsQuery.isLoading.value
+        contentRelationshipTypeSettingsQuery.isLoading.value ||
+        defaultRelationshipTypesQuery.isLoading.value
 );
 const loadError = computed(
     () =>
-        relationshipsQuery.error.value?.message ??
+        contentRelationshipsQuery.error.value?.message ??
         relationshipTypesQuery.error.value?.message ??
-        settingsQuery.error.value?.message ??
-        defaultsQuery.error.value?.message ??
+        contentRelationshipTypeSettingsQuery.error.value?.message ??
+        defaultRelationshipTypesQuery.error.value?.message ??
         null
 );
 
@@ -70,7 +70,7 @@ const relationshipTypes = computed(() => relationshipTypesQuery.data.value ?? []
 const offeredTypes = computed(() =>
     getOfferedRelationshipTypes(
         relationshipTypes.value,
-        settingsQuery.data.value ?? [],
+        contentRelationshipTypeSettingsQuery.data.value ?? [],
         props.contentDataModel.attributes
     )
 );
@@ -81,7 +81,7 @@ const offeredTypes = computed(() =>
 const defaultRelationshipTypeId = computed(() =>
     getDefaultRelationshipTypeId(
         offeredTypes.value,
-        defaultsQuery.data.value ?? {},
+        defaultRelationshipTypesQuery.data.value ?? {},
         props.contentType.id
     )
 );
@@ -98,7 +98,7 @@ const typeLabelOf = (type: string, fallback: string) =>
  * The relationships by how they read from the entry, the other entry's type, then its name.
  */
 const sortedRelationships = computed(() =>
-    [...(relationshipsQuery.data.value ?? [])].sort(
+    [...(contentRelationshipsQuery.data.value ?? [])].sort(
         (first, second) =>
             first.label.localeCompare(second.label) ||
             typeLabelOf(first.otherContent.type, first.otherContent.typeLabel).localeCompare(

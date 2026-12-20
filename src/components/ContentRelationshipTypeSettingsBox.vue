@@ -29,7 +29,7 @@ import type { ContentRelationshipTypeSetting } from '../types';
 
 const toast = useToast();
 const queryClient = useQueryClient();
-const settingsQuery = useContentRelationshipTypeSettingsQuery();
+const contentRelationshipTypeSettingsQuery = useContentRelationshipTypeSettingsQuery();
 const relationshipTypesQuery = useRelationshipTypesQuery();
 
 // ~ The plugin only shows the box when the app keeps the settings
@@ -55,7 +55,7 @@ const loaded = ref(false);
 
 // ~ The saved settings become the data model's clean state, unless there are changes to keep
 watch(
-    () => settingsQuery.data.value,
+    () => contentRelationshipTypeSettingsQuery.data.value,
     saved => {
         if (!saved || dataModel.hasUnsavedChanges) {
             return;
@@ -94,10 +94,15 @@ const saveButton = computed(() =>
 useUnsavedChangesGuard(() => dataModel.hasUnsavedChanges && !isSubmitting.value);
 
 const loading = computed(
-    () => settingsQuery.isLoading.value || relationshipTypesQuery.isLoading.value
+    () =>
+        contentRelationshipTypeSettingsQuery.isLoading.value ||
+        relationshipTypesQuery.isLoading.value
 );
 const loadError = computed(
-    () => settingsQuery.error.value?.message ?? relationshipTypesQuery.error.value?.message ?? null
+    () =>
+        contentRelationshipTypeSettingsQuery.error.value?.message ??
+        relationshipTypesQuery.error.value?.message ??
+        null
 );
 const valueErrors = computed(() => dataModel.getErrors('value'));
 

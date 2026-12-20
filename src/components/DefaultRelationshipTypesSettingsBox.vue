@@ -25,7 +25,7 @@ import type { DefaultRelationshipTypeIds } from '../types';
 const toast = useToast();
 const queryClient = useQueryClient();
 const contentContext = useContentContext();
-const defaultsQuery = useDefaultRelationshipTypesQuery();
+const defaultRelationshipTypesQuery = useDefaultRelationshipTypesQuery();
 const relationshipTypesQuery = useRelationshipTypesQuery();
 
 // ~ The plugin only shows the box when the app keeps the setting
@@ -55,7 +55,7 @@ const loaded = ref(false);
 
 // ~ The saved defaults become the data model's clean state, unless there are changes to keep
 watch(
-    () => defaultsQuery.data.value,
+    () => defaultRelationshipTypesQuery.data.value,
     saved => {
         if (!saved || dataModel.hasUnsavedChanges) {
             return;
@@ -135,10 +135,13 @@ const saveButton = computed(() =>
 useUnsavedChangesGuard(() => dataModel.hasUnsavedChanges && !isSubmitting.value);
 
 const loading = computed(
-    () => defaultsQuery.isLoading.value || relationshipTypesQuery.isLoading.value
+    () => defaultRelationshipTypesQuery.isLoading.value || relationshipTypesQuery.isLoading.value
 );
 const loadError = computed(
-    () => defaultsQuery.error.value?.message ?? relationshipTypesQuery.error.value?.message ?? null
+    () =>
+        defaultRelationshipTypesQuery.error.value?.message ??
+        relationshipTypesQuery.error.value?.message ??
+        null
 );
 const valueErrors = computed(() => dataModel.getErrors('value'));
 </script>
