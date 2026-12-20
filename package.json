@@ -1,0 +1,53 @@
+{
+    "name": "@au/vue-content-record-relationship",
+    "version": "0.0.0",
+    "private": true,
+    "description": "How content relates to other content in Vue apps: the content form's Related Content box, which relationship types are offered for which content (conditional settings, matched as the server does) and the default type per content type, with their settings boxes on the content settings page, whatever keeps the settings.",
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts",
+        "./source.css": "./src/styles/source.css"
+    },
+    "files": [
+        "src"
+    ],
+    "scripts": {
+        "typecheck": "vue-tsc --noEmit",
+        "test": "vitest run",
+        "test:watch": "vitest"
+    },
+    "dependencies": {
+        "@au/vue-api": "file:../vue-api",
+        "@au/vue-block": "file:../vue-block",
+        "@au/vue-components": "file:../vue-components",
+        "@au/vue-conditional-settings": "file:../vue-conditional-settings",
+        "@au/vue-content": "file:../vue-content",
+        "@au/vue-content-settings": "file:../vue-content-settings",
+        "@au/vue-crud": "file:../vue-crud",
+        "@au/vue-data-model": "file:../vue-data-model",
+        "@au/vue-filter-builder": "file:../vue-filter-builder",
+        "@au/vue-record-relationship": "file:../vue-record-relationship",
+        "@au/vue-utilities": "file:../vue-utilities"
+    },
+    "devDependencies": {
+        "@primeuix/themes": "^2.0.3",
+        "@tanstack/vue-query": "^5.108.6",
+        "@vitejs/plugin-vue": "^6.1.1",
+        "@vue/test-utils": "^2.6.0",
+        "@vue/tsconfig": "^0.7.0",
+        "happy-dom": "^21.0.4",
+        "primevue": "^4.5.5",
+        "sass": "^1.108.2",
+        "typescript": "~5.9",
+        "vitest": "^5.1.2",
+        "vue": "^3.5.43",
+        "vue-router": "^4.6.4",
+        "vue-tsc": "^3.3.12"
+    },
+    "peerDependencies": {
+        "@tanstack/vue-query": "^5.0.0",
+        "primevue": "^4.5.0",
+        "vue": "^3.5.0",
+        "vue-router": "^4.6.0"
+    }
+}

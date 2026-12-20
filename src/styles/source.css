@@ -1,0 +1,4 @@
+/* ~ Tells Tailwind to scan vue-content-record-relationship's components for utility classes.
+   ~ Import it from the app's Tailwind stylesheet:
+   ~ @import '@au/vue-content-record-relationship/source.css'; */
+@source '../';

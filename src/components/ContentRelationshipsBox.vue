@@ -1,0 +1,214 @@
+<script setup lang="ts">
+import { CollapsibleContentBox, HelpButton } from '@au/vue-components';
+import { useContent } from '@au/vue-content';
+import type { ContentDataModel, ContentType } from '@au/vue-content';
+import { contentSettingsRoute } from '@au/vue-content-settings';
+import { relationshipTypeRoute, useRelationshipTypesQuery } from '@au/vue-record-relationship';
+import { useQueryClient } from '@tanstack/vue-query';
+import Message from 'primevue/message';
+import Skeleton from 'primevue/skeleton';
+import { computed } from 'vue';
+import { RouterLink } from 'vue-router';
+import {
+    getDefaultRelationshipTypeId,
+    getOfferedRelationshipTypes,
+} from '../helpers/relationshipTypes';
+import {
+    useContentRelationshipsQuery,
+    useContentRelationshipTypeSettingsQuery,
+    useDefaultRelationshipTypesQuery,
+} from '../queries';
+import { contentRecordRelationshipQueryKeys } from '../queryKeys';
+import ContentRelationshipForm from './ContentRelationshipForm.vue';
+
+// ~ The content form's Related Content box: a line to add a relationship, then one for each of
+// ~ the entry's relationships, sorted by how they read from it, the other entry's type, then its
+// ~ name. Each line saves on its own, apart from the entry's Save.
+
+const props = defineProps<{
+    contentDataModel: ContentDataModel;
+    contentType: ContentType;
+}>();
+
+const content = useContent();
+const queryClient = useQueryClient();
+
+/**
+ * The entry's id, once it's saved.
+ */
+const contentId = computed(() => props.contentDataModel.attributes.id);
+
+const relationshipsQuery = useContentRelationshipsQuery(contentId);
+const relationshipTypesQuery = useRelationshipTypesQuery(() => contentId.value !== null);
+const settingsQuery = useContentRelationshipTypeSettingsQuery();
+const defaultsQuery = useDefaultRelationshipTypesQuery();
+
+const loading = computed(
+    () =>
+        relationshipsQuery.isLoading.value ||
+        relationshipTypesQuery.isLoading.value ||
+        settingsQuery.isLoading.value ||
+        defaultsQuery.isLoading.value
+);
+const loadError = computed(
+    () =>
+        relationshipsQuery.error.value?.message ??
+        relationshipTypesQuery.error.value?.message ??
+        settingsQuery.error.value?.message ??
+        defaultsQuery.error.value?.message ??
+        null
+);
+
+/**
+ * All of the user's relationship types.
+ */
+const relationshipTypes = computed(() => relationshipTypesQuery.data.value ?? []);
+
+/**
+ * The types the settings offer for the entry as it is now.
+ */
+const offeredTypes = computed(() =>
+    getOfferedRelationshipTypes(
+        relationshipTypes.value,
+        settingsQuery.data.value ?? [],
+        props.contentDataModel.attributes
+    )
+);
+
+/**
+ * The type a new relationship starts with.
+ */
+const defaultRelationshipTypeId = computed(() =>
+    getDefaultRelationshipTypeId(
+        offeredTypes.value,
+        defaultsQuery.data.value ?? {},
+        props.contentType.id
+    )
+);
+
+/**
+ * @param type A content type's ID
+ * @param fallback What the server calls it
+ * @returns The registered type's label, or the fallback for a type the app doesn't register
+ */
+const typeLabelOf = (type: string, fallback: string) => content.getType(type)?.label ?? fallback;
+
+/**
+ * The relationships by how they read from the entry, the other entry's type, then its name.
+ */
+const sortedRelationships = computed(() =>
+    [...(relationshipsQuery.data.value ?? [])].sort(
+        (first, second) =>
+            first.label.localeCompare(second.label) ||
+            typeLabelOf(first.otherContent.type, first.otherContent.typeLabel).localeCompare(
+                typeLabelOf(second.otherContent.type, second.otherContent.typeLabel)
+            ) ||
+            first.otherContent.name.localeCompare(second.otherContent.name)
+    )
+);
+
+/**
+ * After an add, save or remove: every entry's relationships are stale, since two entries' lists
+ * changed (the other entry's box may be in the cache).
+ */
+const markRelationshipsStale = () =>
+    queryClient.invalidateQueries({
+        queryKey: contentRecordRelationshipQueryKeys.allRelationships(),
+    });
+
+/**
+ * The box's help, shown in the heading's tooltip.
+ */
+const help =
+    'How this entry relates to other entries, read from this entry: choose how it relates, then the other entry. The note is for you.';
+</script>
+
+<template>
+    <CollapsibleContentBox
+        class="content-relationships-box"
+        header="Related Content"
+        :remember-collapsed-key="`content-relationships-box-${contentType.id}`">
+        <template #actions>
+            <HelpButton
+                class="collapsible-content-box__header-item collapsible-content-box__header-item--icon"
+                label="About related content"
+                :text="help" />
+        </template>
+        <p v-if="contentId === null" class="content-relationships-box__muted">
+            Save the entry to relate it to other entries.
+        </p>
+        <Skeleton v-else-if="loading" height="4rem" />
+        <Message v-else-if="loadError" severity="error" variant="simple">
+            The relationships couldn't be loaded: {{ loadError }}
+        </Message>
+        <p
+            v-else-if="!relationshipTypes.length && !sortedRelationships.length"
+            class="content-relationships-box__muted">
+            There are no relationship types yet.
+            <RouterLink :to="relationshipTypeRoute()">Add one</RouterLink>
+            to relate entries.
+        </p>
+        <template v-else>
+            <h3 class="content-relationships-box__heading">Add Related Content</h3>
+            <p v-if="!offeredTypes.length" class="content-relationships-box__muted">
+                No relationship types are offered for this entry.
+                <RouterLink :to="contentSettingsRoute()">Change that</RouterLink>
+                in the content settings.
+            </p>
+            <ContentRelationshipForm
+                v-else
+                :content-id="contentId"
+                :relationship-types="offeredTypes"
+                :default-relationship-type-id="defaultRelationshipTypeId"
+                @saved="markRelationshipsStale" />
+            <ul class="content-relationships-box__list">
+                <li v-if="!sortedRelationships.length" class="content-relationships-box__muted">
+                    No related content yet.
+                </li>
+                <li
+                    v-for="relationship in sortedRelationships"
+                    :key="relationship.id"
+                    class="content-relationships-box__item">
+                    <ContentRelationshipForm
+                        :content-id="contentId"
+                        :content-relationship="relationship"
+                        :relationship-types="offeredTypes"
+                        @saved="markRelationshipsStale"
+                        @deleted="markRelationshipsStale" />
+                </li>
+            </ul>
+        </template>
+    </CollapsibleContentBox>
+</template>
+
+<style lang="scss">
+.content-relationships-box__muted {
+    margin: 0;
+    color: var(--p-text-muted-color);
+    font-style: italic;
+}
+
+.content-relationships-box__heading {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.content-relationships-box__list {
+    display: flex;
+    flex-direction: column;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+
+    > li {
+        padding: 0.75rem;
+
+        & + li {
+            border-top: 1px solid var(--p-content-border-color);
+        }
+    }
+}
+</style>
