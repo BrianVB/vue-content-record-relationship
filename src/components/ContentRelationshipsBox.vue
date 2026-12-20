@@ -60,7 +60,7 @@ const loadError = computed(
 );
 
 /**
- * All of the user's relationship types.
+ * Every relationship type the API lists.
  */
 const relationshipTypes = computed(() => relationshipTypesQuery.data.value ?? []);
 

@@ -85,7 +85,7 @@ const contentTypes = computed(() =>
 );
 
 /**
- * "None", then every relationship type the user has, by name. (PrimeVue's Select shows a null
+ * "None", then every relationship type the API lists, by name. (PrimeVue's Select shows a null
  * value as its placeholder, so that says "None" too.)
  */
 const relationshipTypeOptions = computed(() => [

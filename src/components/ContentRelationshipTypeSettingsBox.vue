@@ -122,7 +122,7 @@ const loadError = computed(
 const valueErrors = computed(() => contentRelationshipTypeSettingsDataModel.getErrors('value'));
 
 /**
- * Every relationship type the user has, by name, read both ways.
+ * Every relationship type the API lists, by name, read both ways.
  */
 const relationshipTypeOptions = computed(() =>
     (relationshipTypesQuery.data.value ?? []).map(relationshipType => ({

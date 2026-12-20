@@ -63,7 +63,7 @@ Each model is a vue-data-model `VueDataModel` whose attributes have `value` (nul
 Each line (`ContentRelationshipForm`) saves on its own, apart from the entry's Save:
 
 - the type, from either side: choosing a side sets which end the entry is, so on a saved line it swaps the two entries;
-- the other entry: for a new line, a PrimeVue `AutoComplete` that searches the user's entries of every type by name (vue-content's `useContentSearchQuery()`, the server's page size), without the entry itself; for a saved one, its type (the registered type's label) and its name, linked to its update page;
+- the other entry: for a new line, a PrimeVue `AutoComplete` that searches entries of every type by name (vue-content's `useContentSearchQuery()`, the server's page size), without the entry itself; for a saved one, its type (the registered type's label) and its name, linked to its update page;
 - Note, which shows the note's own line, or hides it and clears the note;
 - Add (once a type and an entry are chosen), or Save (vue-data-model's `saveButtonState()`: a check while nothing changed);
 - Remove on a saved line, after PrimeVue's confirm dialog (vue-crud's `useDeleteRecord()`).

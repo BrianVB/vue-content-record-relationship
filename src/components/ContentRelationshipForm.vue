@@ -148,7 +148,7 @@ const chooseDefaultType = () => {
 chooseDefaultType();
 watch(() => props.defaultRelationshipTypeId, chooseDefaultType);
 
-// ~ A new relationship's other entry: a search of the user's entries by name
+// ~ A new relationship's other entry: found with the content search, by name
 
 /**
  * What's typed in the search.

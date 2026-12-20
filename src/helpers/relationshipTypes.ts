@@ -29,7 +29,7 @@ export function getRelationshipTypeIdsForContent(
 /**
  * The relationship types offered for an entry: with no settings saved, every type; otherwise the
  * types of the settings whose conditions match it (possibly none).
- * @param relationshipTypes All of the user's relationship types, in the order to offer them
+ * @param relationshipTypes Every relationship type the API lists, in the order to offer them
  * @param settings The relationship type settings
  * @param contentAttributes The entry's attributes, as the conditions test them
  * @returns The offered types, in the order given
