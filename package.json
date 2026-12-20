@@ -17,17 +17,17 @@
         "test:watch": "vitest"
     },
     "dependencies": {
-        "@au/vue-api": "file:../vue-api",
-        "@au/vue-block": "file:../vue-block",
-        "@au/vue-components": "file:../vue-components",
-        "@au/vue-conditional-settings": "file:../vue-conditional-settings",
-        "@au/vue-content": "file:../vue-content",
-        "@au/vue-content-settings": "file:../vue-content-settings",
-        "@au/vue-crud": "file:../vue-crud",
-        "@au/vue-data-model": "file:../vue-data-model",
-        "@au/vue-filter-builder": "file:../vue-filter-builder",
-        "@au/vue-record-relationship": "file:../vue-record-relationship",
-        "@au/vue-utilities": "file:../vue-utilities"
+        "@au/vue-api": "workspace:*",
+        "@au/vue-block": "workspace:*",
+        "@au/vue-components": "workspace:*",
+        "@au/vue-conditional-settings": "workspace:*",
+        "@au/vue-content": "workspace:*",
+        "@au/vue-content-settings": "workspace:*",
+        "@au/vue-crud": "workspace:*",
+        "@au/vue-data-model": "workspace:*",
+        "@au/vue-filter-builder": "workspace:*",
+        "@au/vue-record-relationship": "workspace:*",
+        "@au/vue-utilities": "workspace:*"
     },
     "devDependencies": {
         "@primeuix/themes": "^2.0.3",
