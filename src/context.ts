@@ -86,22 +86,23 @@ export interface ContentRecordRelationshipContext {
 export const CONTENT_RECORD_RELATIONSHIP_INJECTION_KEY: InjectionKey<ContentRecordRelationshipContext> =
     Symbol('vue-content-record-relationship');
 
-const accessors = createContextAccessors<ContentRecordRelationshipContext>(
+const contextAccessors = createContextAccessors<ContentRecordRelationshipContext>(
     CONTENT_RECORD_RELATIONSHIP_INJECTION_KEY,
     'vue-content-record-relationship',
-    'createContentRecordRelationship()'
+    'createContentRecordRelationshipPlugin()'
 );
 
 /**
  * The content record relationship context, inside a component's `setup()`.
  * @returns The context
  */
-export const useContentRecordRelationship: () => ContentRecordRelationshipContext = accessors.use;
+export const useContentRecordRelationshipContext: () => ContentRecordRelationshipContext =
+    contextAccessors.use;
 
 /**
  * The content record relationship context of an app, for another package's plugin.
  * @param app The app
  * @returns The context
  */
-export const getContentRecordRelationship: (app: App) => ContentRecordRelationshipContext =
-    accessors.get;
+export const getContentRecordRelationshipContext: (app: App) => ContentRecordRelationshipContext =
+    contextAccessors.get;

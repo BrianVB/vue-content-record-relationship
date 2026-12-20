@@ -4,8 +4,8 @@ export { default as ContentRelationshipTypeSettingsBox } from './components/Cont
 export { default as DefaultRelationshipTypesSettingsBox } from './components/DefaultRelationshipTypesSettingsBox.vue';
 export {
     CONTENT_RECORD_RELATIONSHIP_INJECTION_KEY,
-    getContentRecordRelationship,
-    useContentRecordRelationship,
+    getContentRecordRelationshipContext,
+    useContentRecordRelationshipContext,
 } from './context';
 export type { ContentRecordRelationshipContext } from './context';
 export {
@@ -21,8 +21,8 @@ export type {
     ContentRelationshipAttributes,
     RelationshipSide,
 } from './models/ContentRelationshipDataModel';
-export { createContentRecordRelationship } from './plugin';
-export type { ContentRecordRelationshipOptions } from './plugin';
+export { createContentRecordRelationshipPlugin } from './plugin';
+export type { ContentRecordRelationshipPluginOptions } from './plugin';
 export {
     contentRelationshipTypeSettingsQueryOptions,
     defaultRelationshipTypesQueryOptions,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CollapsibleContentBox } from '@au/vue-components';
-import { useContent } from '@au/vue-content';
+import { useContentContext } from '@au/vue-content';
 import { useUnsavedChangesGuard } from '@au/vue-crud';
 import { saveButtonState, useFormModelSubmit } from '@au/vue-data-model';
 import { relationshipTypeRoute, useRelationshipTypesQuery } from '@au/vue-record-relationship';
@@ -13,7 +13,7 @@ import Skeleton from 'primevue/skeleton';
 import { useToast } from 'primevue/usetoast';
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { useContentRecordRelationship } from '../context';
+import { useContentRecordRelationshipContext } from '../context';
 import { toDefaultRelationshipTypeIds, useDefaultRelationshipTypesQuery } from '../queries';
 import { contentRecordRelationshipQueryKeys } from '../queryKeys';
 import type { DefaultRelationshipTypeIds } from '../types';
@@ -24,12 +24,12 @@ import type { DefaultRelationshipTypeIds } from '../types';
 
 const toast = useToast();
 const queryClient = useQueryClient();
-const content = useContent();
+const contentContext = useContentContext();
 const defaultsQuery = useDefaultRelationshipTypesQuery();
 const relationshipTypesQuery = useRelationshipTypesQuery();
 
 // ~ The plugin only shows the box when the app keeps the setting
-const created = useContentRecordRelationship().createDefaultRelationshipTypesDataModel();
+const created = useContentRecordRelationshipContext().createDefaultRelationshipTypesDataModel();
 if (!created) {
     throw new Error(
         'vue-content-record-relationship: nothing keeps the default relationship types.'
@@ -73,7 +73,9 @@ watch(
  * The registered content types, by label.
  */
 const contentTypes = computed(() =>
-    [...content.types.values()].sort((first, second) => first.label.localeCompare(second.label))
+    [...contentContext.types.values()].sort((first, second) =>
+        first.label.localeCompare(second.label)
+    )
 );
 
 /**

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CollapsibleContentBox, HelpButton } from '@au/vue-components';
-import { useContent } from '@au/vue-content';
+import { useContentContext } from '@au/vue-content';
 import type { ContentDataModel, ContentType } from '@au/vue-content';
 import { contentSettingsRoute } from '@au/vue-content-settings';
 import { relationshipTypeRoute, useRelationshipTypesQuery } from '@au/vue-record-relationship';
@@ -30,7 +30,7 @@ const props = defineProps<{
     contentType: ContentType;
 }>();
 
-const content = useContent();
+const contentContext = useContentContext();
 const queryClient = useQueryClient();
 
 /**
@@ -91,7 +91,8 @@ const defaultRelationshipTypeId = computed(() =>
  * @param fallback What the server calls it
  * @returns The registered type's label, or the fallback for a type the app doesn't register
  */
-const typeLabelOf = (type: string, fallback: string) => content.getType(type)?.label ?? fallback;
+const typeLabelOf = (type: string, fallback: string) =>
+    contentContext.getType(type)?.label ?? fallback;
 
 /**
  * The relationships by how they read from the entry, the other entry's type, then its name.

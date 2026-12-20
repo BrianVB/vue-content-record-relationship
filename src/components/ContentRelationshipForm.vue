@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { contentRoute, useContent, useContentSearchQuery } from '@au/vue-content';
+import { contentRoute, useContentContext, useContentSearchQuery } from '@au/vue-content';
 import { useDeleteRecord } from '@au/vue-crud';
 import { DataModelText, saveButtonState, useFormModelSubmit } from '@au/vue-data-model';
 import type { RelationshipTypeAttributes } from '@au/vue-record-relationship';
@@ -11,7 +11,7 @@ import Select from 'primevue/select';
 import Tag from 'primevue/tag';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { useContentRecordRelationship } from '../context';
+import { useContentRecordRelationshipContext } from '../context';
 import {
     getRelationshipTypeChoices,
     parseRelationshipTypeChoice,
@@ -45,8 +45,8 @@ const emit = defineEmits<{
     deleted: [id: number];
 }>();
 
-const content = useContent();
-const dataModel = useContentRecordRelationship().createContentRelationshipDataModel(
+const contentContext = useContentContext();
+const dataModel = useContentRecordRelationshipContext().createContentRelationshipDataModel(
     props.contentRelationship
         ? ContentRelationshipDataModel.attributesFromListed(props.contentRelationship)
         : undefined
@@ -79,7 +79,8 @@ const otherContent = ref<OtherContent | null>(props.contentRelationship?.otherCo
  * @param fallback What the server calls it
  * @returns The registered type's label, or the fallback
  */
-const typeLabelOf = (type: string, fallback: string) => content.getType(type)?.label ?? fallback;
+const typeLabelOf = (type: string, fallback: string) =>
+    contentContext.getType(type)?.label ?? fallback;
 
 /**
  * Sets the entries at both ends, from the side and the other entry.

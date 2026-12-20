@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
-import { createBlockRegistry, getBlockRegistry } from '@au/vue-block';
+import { createBlockRegistryPlugin, getBlockRegistry } from '@au/vue-block';
 import { CONTENT_SETTINGS_BLOCK_NODE } from '@au/vue-content-settings';
 import { VueDataModel } from '@au/vue-data-model';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from 'vue';
-import { getContentRecordRelationship } from '../src/context';
-import { createContentRecordRelationship } from '../src/plugin';
+import { getContentRecordRelationshipContext } from '../src/context';
+import { createContentRecordRelationshipPlugin } from '../src/plugin';
 
 const get = vi.fn(async () => ({ response: new Response(), body: [{ id: 28 }] }));
 const resource = vi.fn((baseUrl: string, name: string) => ({ baseUrl, name }));
-vi.mock('@au/vue-api', () => ({ getApi: () => ({ client: { get }, resource }) }));
+vi.mock('@au/vue-api', () => ({ getApiContext: () => ({ client: { get }, resource }) }));
 
 /**
  * A setting's data model, as a storage package's would be.
@@ -34,10 +34,10 @@ function settingsBoxesOf(app: ReturnType<typeof createApp>) {
         .map(entry => [entry.key, entry.position]);
 }
 
-describe('createContentRecordRelationship', () => {
+describe('createContentRecordRelationshipPlugin', () => {
     it("adds the box to the content form's left column, after the text", () => {
         const app = createApp({});
-        app.use(createBlockRegistry()).use(createContentRecordRelationship());
+        app.use(createBlockRegistryPlugin()).use(createContentRecordRelationshipPlugin());
         const scope = { contentDataModel: {}, contentType: {} };
         const [entry] = getBlockRegistry(app).resolve(
             { name: 'contentFormLeftCol', scope },
@@ -53,15 +53,17 @@ describe('createContentRecordRelationship', () => {
 
     it("lists an entry's relationships by its id, and makes its relationships' resource", async () => {
         const app = createApp({});
-        app.use(createBlockRegistry()).use(createContentRecordRelationship());
-        const context = getContentRecordRelationship(app);
+        app.use(createBlockRegistryPlugin()).use(createContentRecordRelationshipPlugin());
+        const contentRecordRelationshipContext = getContentRecordRelationshipContext(app);
 
-        expect(await context.listContentRelationships(111)).toEqual([{ id: 28 }]);
+        expect(await contentRecordRelationshipContext.listContentRelationships(111)).toEqual([
+            { id: 28 },
+        ]);
         expect(get).toHaveBeenCalledWith(
             '/content-record-relationship/api/v1/content-relationships',
             { query: { contentId: 111 }, signal: undefined }
         );
-        expect(context.relationshipResource).toEqual({
+        expect(contentRecordRelationshipContext.relationshipResource).toEqual({
             baseUrl: '/content-record-relationship/api/v1',
             name: 'content-relationships',
         });
@@ -69,19 +71,27 @@ describe('createContentRecordRelationship', () => {
 
     it('shows each settings box only once something keeps its setting', () => {
         const app = createApp({});
-        app.use(createBlockRegistry()).use(createContentRecordRelationship());
-        const context = getContentRecordRelationship(app);
+        app.use(createBlockRegistryPlugin()).use(createContentRecordRelationshipPlugin());
+        const contentRecordRelationshipContext = getContentRecordRelationshipContext(app);
         expect(settingsBoxesOf(app)).toEqual([]);
-        expect(context.createContentRelationshipTypeSettingsDataModel()).toBeNull();
+        expect(
+            contentRecordRelationshipContext.createContentRelationshipTypeSettingsDataModel()
+        ).toBeNull();
 
-        context.setContentRelationshipTypeSettingsDataModel(() => new Setting() as never);
-        context.setDefaultRelationshipTypesDataModel(() => new Setting() as never);
+        contentRecordRelationshipContext.setContentRelationshipTypeSettingsDataModel(
+            () => new Setting() as never
+        );
+        contentRecordRelationshipContext.setDefaultRelationshipTypesDataModel(
+            () => new Setting() as never
+        );
 
         // ~ After Classification (20)
         expect(settingsBoxesOf(app)).toEqual([
             ['relationshipTypes', 30],
             ['defaultRelationshipTypes', 40],
         ]);
-        expect(context.createDefaultRelationshipTypesDataModel()).toBeInstanceOf(Setting);
+        expect(
+            contentRecordRelationshipContext.createDefaultRelationshipTypesDataModel()
+        ).toBeInstanceOf(Setting);
     });
 });

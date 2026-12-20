@@ -18,7 +18,7 @@ import Skeleton from 'primevue/skeleton';
 import { useToast } from 'primevue/usetoast';
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { useContentRecordRelationship } from '../context';
+import { useContentRecordRelationshipContext } from '../context';
 import { useContentRelationshipTypeSettingsQuery } from '../queries';
 import { contentRecordRelationshipQueryKeys } from '../queryKeys';
 import type { ContentRelationshipTypeSetting } from '../types';
@@ -33,7 +33,8 @@ const settingsQuery = useContentRelationshipTypeSettingsQuery();
 const relationshipTypesQuery = useRelationshipTypesQuery();
 
 // ~ The plugin only shows the box when the app keeps the settings
-const created = useContentRecordRelationship().createContentRelationshipTypeSettingsDataModel();
+const created =
+    useContentRecordRelationshipContext().createContentRelationshipTypeSettingsDataModel();
 if (!created) {
     throw new Error(
         'vue-content-record-relationship: nothing keeps the relationship type settings.'

@@ -7,15 +7,15 @@ How content relates to other content: the content form's Related Content box, wh
 Install after vue-api's plugin, vue-block, vue-content, vue-record-relationship and vue-content-settings, then the package that keeps the settings:
 
 ```ts
-app.use(createContentRecordRelationship());
-app.use(createContentRecordRelationshipUserMeta()); // ~ keeps them per user
+app.use(createContentRecordRelationshipPlugin());
+app.use(createContentRecordRelationshipUserMetaPlugin()); // ~ keeps them per user
 ```
 
 Add `@import '@au/vue-content-record-relationship/source.css';` to the app's Tailwind stylesheet.
 
 ## The API
 
-The relationships are at `/content-record-relationship/api/v1/content-relationships` (`apiBaseUrl` changes the base). `useContentRecordRelationship()` gives:
+The relationships are at `/content-record-relationship/api/v1/content-relationships` (`apiBaseUrl` changes the base). `useContentRecordRelationshipContext()` gives:
 
 - `listContentRelationships(contentId)`: every relationship of an entry, read from its side (`GET ?contentId=`): the record, `isInverse`, `label` (the type's name or inverse name) and `otherContent` (`{ id, type, typeLabel, name }`);
 - `createContentRelationshipDataModel(attributes?)`: a `ContentRelationshipDataModel` (`content_id_a`, `content_id_b`, `record_relationship_type_id`, `note`), saved and deleted through `relationshipResource`. Content A relates to content B by the type's name, B to A by its inverse name. `sideOf(contentId)` says which end an entry is, and `setEnds(contentId, side, otherContentId)` sets both.
@@ -38,18 +38,21 @@ Matched as the server does:
 A storage package sets a function that makes a data model for each setting:
 
 ```ts
-const context = getContentRecordRelationship(app);
-context.setContentRelationshipTypeSettingsDataModel(() =>
-    userMeta.createUserMetaDataModel<ContentRelationshipTypeSetting[]>('content/relationshipTypes')
+const contentRecordRelationshipContext = getContentRecordRelationshipContext(app);
+const userMetaContext = getUserMetaContext(app);
+contentRecordRelationshipContext.setContentRelationshipTypeSettingsDataModel(() =>
+    userMetaContext.createUserMetaDataModel<ContentRelationshipTypeSetting[]>(
+        'content/relationshipTypes'
+    )
 );
-context.setDefaultRelationshipTypesDataModel(() =>
-    userMeta.createUserMetaDataModel<DefaultRelationshipTypeIds>(
+contentRecordRelationshipContext.setDefaultRelationshipTypesDataModel(() =>
+    userMetaContext.createUserMetaDataModel<DefaultRelationshipTypeIds>(
         'content/defaultRelationshipIdForContentType'
     )
 );
 ```
 
-Each model is a vue-data-model `VueDataModel` whose attributes have `value` (null while nothing is saved), and whatever else it has, such as a meta record's `key`. It isn't loaded yet but knows its primary key: the boxes load it with that key, change only `value`, and save it. vue-user-meta's `UserMetaDataModel` fits. The app can also pass them as `createContentRecordRelationship({ relationshipTypeSettingsDataModel, defaultRelationshipTypesDataModel })`. Without them every type is offered, a new relationship only starts on a type when it's the only one, and the settings boxes don't show.
+Each model is a vue-data-model `VueDataModel` whose attributes have `value` (null while nothing is saved), and whatever else it has, such as a meta record's `key`. It isn't loaded yet but knows its primary key: the boxes load it with that key, change only `value`, and save it. vue-user-meta's `UserMetaDataModel` fits. The app can also pass them as `createContentRecordRelationshipPlugin({ relationshipTypeSettingsDataModel, defaultRelationshipTypesDataModel })`. Without them every type is offered, a new relationship only starts on a type when it's the only one, and the settings boxes don't show.
 
 `useContentRelationshipTypeSettingsQuery()` and `useDefaultRelationshipTypesQuery()` are the settings as saved, shared by the boxes. An empty default list comes back from PHP as `[]`; the query reads it as `{}`.
 

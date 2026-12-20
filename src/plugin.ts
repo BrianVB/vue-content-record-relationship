@@ -1,4 +1,4 @@
-import { getApi } from '@au/vue-api';
+import { getApiContext } from '@au/vue-api';
 import { getBlockRegistry } from '@au/vue-block';
 import type { BlockEntries } from '@au/vue-block';
 import type { ContentFormScope } from '@au/vue-content';
@@ -20,9 +20,9 @@ import type {
 } from './types';
 
 /**
- * Options for {@link createContentRecordRelationship}.
+ * Options for {@link createContentRecordRelationshipPlugin}.
  */
-export interface ContentRecordRelationshipOptions {
+export interface ContentRecordRelationshipPluginOptions {
     /**
      * Base URL of the content relationships API. Defaults to
      * `/content-record-relationship/api/v1`.
@@ -76,14 +76,14 @@ function asSettingFactory<A extends { value: unknown }, B extends { value: unkno
  * @param options The API's base URL, and the settings' storage, if set here
  * @returns The plugin
  */
-export function createContentRecordRelationship(
-    options: ContentRecordRelationshipOptions = {}
+export function createContentRecordRelationshipPlugin(
+    options: ContentRecordRelationshipPluginOptions = {}
 ): Plugin {
     return {
         install(app: App) {
-            const api = getApi(app);
+            const apiContext = getApiContext(app);
             const baseUrl = options.apiBaseUrl ?? '/content-record-relationship/api/v1';
-            const relationshipResource = api.resource<ContentRelationshipAttributes>(
+            const relationshipResource = apiContext.resource<ContentRelationshipAttributes>(
                 baseUrl,
                 'content-relationships'
             );
@@ -98,13 +98,15 @@ export function createContentRecordRelationship(
                     options.defaultRelationshipTypesDataModel ?? null
                 );
 
-            const context: ContentRecordRelationshipContext = {
+            const contentRecordRelationshipContext: ContentRecordRelationshipContext = {
                 relationshipResource,
                 async listContentRelationships(contentId, callOptions = {}) {
-                    const { body } = await api.client.get<ListedContentRelationship[] | null>(
-                        `${baseUrl}/content-relationships`,
-                        { query: { contentId }, signal: callOptions.signal }
-                    );
+                    const { body } = await apiContext.client.get<
+                        ListedContentRelationship[] | null
+                    >(`${baseUrl}/content-relationships`, {
+                        query: { contentId },
+                        signal: callOptions.signal,
+                    });
                     return body ?? [];
                 },
                 createContentRelationshipDataModel(attributes) {
@@ -123,7 +125,10 @@ export function createContentRecordRelationship(
                     return defaultTypesFactory.value ? defaultTypesFactory.value() : null;
                 },
             };
-            app.provide(CONTENT_RECORD_RELATIONSHIP_INJECTION_KEY, context);
+            app.provide(
+                CONTENT_RECORD_RELATIONSHIP_INJECTION_KEY,
+                contentRecordRelationshipContext
+            );
 
             const blockRegistry = getBlockRegistry(app);
             blockRegistry.add('contentFormLeftCol', formEntries);

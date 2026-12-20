@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/vue-query';
 import { computed, toValue } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
 import type { ContentRecordRelationshipContext } from './context';
-import { useContentRecordRelationship } from './context';
+import { useContentRecordRelationshipContext } from './context';
 import { contentRecordRelationshipQueryKeys } from './queryKeys';
 import type { ContentRelationshipTypeSetting, DefaultRelationshipTypeIds } from './types';
 
@@ -44,16 +44,17 @@ export function toDefaultRelationshipTypeIds(value: unknown): DefaultRelationshi
 /**
  * The TanStack query options for the relationship type settings, as saved. Without storage, no
  * settings.
- * @param context The content record relationship context
+ * @param contentRecordRelationshipContext The content record relationship context
  * @returns The query options
  */
 export function contentRelationshipTypeSettingsQueryOptions(
-    context: ContentRecordRelationshipContext
+    contentRecordRelationshipContext: ContentRecordRelationshipContext
 ) {
     return {
         queryKey: contentRecordRelationshipQueryKeys.relationshipTypeSettings(),
         queryFn: async (): Promise<ContentRelationshipTypeSetting[]> => {
-            const dataModel = context.createContentRelationshipTypeSettingsDataModel();
+            const dataModel =
+                contentRecordRelationshipContext.createContentRelationshipTypeSettingsDataModel();
             return dataModel ? ((await loadSettingValue(dataModel)) ?? []) : [];
         },
     };
@@ -64,20 +65,25 @@ export function contentRelationshipTypeSettingsQueryOptions(
  * @returns The query's result: the settings in `data`, with `isLoading`, `error` and the rest
  */
 export function useContentRelationshipTypeSettingsQuery() {
-    return useQuery(contentRelationshipTypeSettingsQueryOptions(useContentRecordRelationship()));
+    return useQuery(
+        contentRelationshipTypeSettingsQueryOptions(useContentRecordRelationshipContext())
+    );
 }
 
 /**
  * The TanStack query options for the default relationship types, as saved. Without storage,
  * none.
- * @param context The content record relationship context
+ * @param contentRecordRelationshipContext The content record relationship context
  * @returns The query options
  */
-export function defaultRelationshipTypesQueryOptions(context: ContentRecordRelationshipContext) {
+export function defaultRelationshipTypesQueryOptions(
+    contentRecordRelationshipContext: ContentRecordRelationshipContext
+) {
     return {
         queryKey: contentRecordRelationshipQueryKeys.defaultRelationshipTypes(),
         queryFn: async (): Promise<DefaultRelationshipTypeIds> => {
-            const dataModel = context.createDefaultRelationshipTypesDataModel();
+            const dataModel =
+                contentRecordRelationshipContext.createDefaultRelationshipTypesDataModel();
             return dataModel ? toDefaultRelationshipTypeIds(await loadSettingValue(dataModel)) : {};
         },
     };
@@ -89,7 +95,7 @@ export function defaultRelationshipTypesQueryOptions(context: ContentRecordRelat
  * and the rest
  */
 export function useDefaultRelationshipTypesQuery() {
-    return useQuery(defaultRelationshipTypesQueryOptions(useContentRecordRelationship()));
+    return useQuery(defaultRelationshipTypesQueryOptions(useContentRecordRelationshipContext()));
 }
 
 /**
@@ -99,14 +105,16 @@ export function useDefaultRelationshipTypesQuery() {
  * and the rest
  */
 export function useContentRelationshipsQuery(contentId: MaybeRefOrGetter<number | null>) {
-    const context = useContentRecordRelationship();
+    const contentRecordRelationshipContext = useContentRecordRelationshipContext();
     return useQuery(
         computed(() => {
             const id = toValue(contentId);
             return {
                 queryKey: contentRecordRelationshipQueryKeys.relationships(id ?? 0),
                 queryFn: ({ signal }: { signal: AbortSignal }) =>
-                    context.listContentRelationships(id as number, { signal }),
+                    contentRecordRelationshipContext.listContentRelationships(id as number, {
+                        signal,
+                    }),
                 enabled: id !== null,
             };
         })
