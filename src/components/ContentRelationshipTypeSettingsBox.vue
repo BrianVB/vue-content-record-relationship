@@ -33,14 +33,19 @@ const contentRelationshipTypeSettingsQuery = useContentRelationshipTypeSettingsQ
 const relationshipTypesQuery = useRelationshipTypesQuery();
 
 // ~ The plugin only shows the box when the app keeps the settings
-const created =
-    useContentRecordRelationshipContext().createContentRelationshipTypeSettingsDataModel();
-if (!created) {
+const contentRelationshipTypeSettingsDataModel =
+    useContentRecordRelationshipContext().createContentRelationshipTypeSettingsDataModel() ??
+    throwSettingsNotKept();
+
+/**
+ * Stops the box when nothing keeps the setting, which the plugin rules out.
+ * @returns Never: it throws
+ */
+function throwSettingsNotKept(): never {
     throw new Error(
         'vue-content-record-relationship: nothing keeps the relationship type settings.'
     );
 }
-const dataModel = created;
 
 // ~ What conditions may test, from the page (the content type, so far)
 const conditionContext = useConditionContext();
@@ -57,12 +62,12 @@ const loaded = ref(false);
 watch(
     () => contentRelationshipTypeSettingsQuery.data.value,
     saved => {
-        if (!saved || dataModel.hasUnsavedChanges) {
+        if (!saved || contentRelationshipTypeSettingsDataModel.hasUnsavedChanges) {
             return;
         }
         // ~ In the editors' shape, which they'd otherwise change to as they mount
-        dataModel.setNewCleanState({
-            ...copyJsonData(dataModel.attributes),
+        contentRelationshipTypeSettingsDataModel.setNewCleanState({
+            ...copyJsonData(contentRelationshipTypeSettingsDataModel.attributes),
             value: toEditableSettings(saved),
         });
         loaded.value = true;
@@ -73,25 +78,35 @@ watch(
 /**
  * The settings being edited, changed in place by the editor: the data model's, once loaded.
  */
-const settings = computed(() => (loaded.value ? dataModel.attributes.value : null));
-
-const { submit, isSubmitting, formError } = useFormModelSubmit(dataModel, {
-    onSuccess: saved => {
-        queryClient.setQueryData(
-            contentRecordRelationshipQueryKeys.relationshipTypeSettings(),
-            copyJsonData(saved.value ?? [])
-        );
-        toast.add({
-            severity: 'success',
-            summary: 'Relationship type settings saved.',
-            life: 3000,
-        });
-    },
-});
-const saveButton = computed(() =>
-    saveButtonState(dataModel, { saving: isSubmitting.value, blocked: !loaded.value })
+const settings = computed(() =>
+    loaded.value ? contentRelationshipTypeSettingsDataModel.attributes.value : null
 );
-useUnsavedChangesGuard(() => dataModel.hasUnsavedChanges && !isSubmitting.value);
+
+const { submit, isSubmitting, formError } = useFormModelSubmit(
+    contentRelationshipTypeSettingsDataModel,
+    {
+        onSuccess: saved => {
+            queryClient.setQueryData(
+                contentRecordRelationshipQueryKeys.relationshipTypeSettings(),
+                copyJsonData(saved.value ?? [])
+            );
+            toast.add({
+                severity: 'success',
+                summary: 'Relationship type settings saved.',
+                life: 3000,
+            });
+        },
+    }
+);
+const saveButton = computed(() =>
+    saveButtonState(contentRelationshipTypeSettingsDataModel, {
+        saving: isSubmitting.value,
+        blocked: !loaded.value,
+    })
+);
+useUnsavedChangesGuard(
+    () => contentRelationshipTypeSettingsDataModel.hasUnsavedChanges && !isSubmitting.value
+);
 
 const loading = computed(
     () =>
@@ -104,7 +119,7 @@ const loadError = computed(
         relationshipTypesQuery.error.value?.message ??
         null
 );
-const valueErrors = computed(() => dataModel.getErrors('value'));
+const valueErrors = computed(() => contentRelationshipTypeSettingsDataModel.getErrors('value'));
 
 /**
  * Every relationship type the user has, by name, read both ways.

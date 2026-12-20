@@ -53,9 +53,11 @@ export function contentRelationshipTypeSettingsQueryOptions(
     return {
         queryKey: contentRecordRelationshipQueryKeys.relationshipTypeSettings(),
         queryFn: async (): Promise<ContentRelationshipTypeSetting[]> => {
-            const dataModel =
+            const contentRelationshipTypeSettingsDataModel =
                 contentRecordRelationshipContext.createContentRelationshipTypeSettingsDataModel();
-            return dataModel ? ((await loadSettingValue(dataModel)) ?? []) : [];
+            return contentRelationshipTypeSettingsDataModel
+                ? ((await loadSettingValue(contentRelationshipTypeSettingsDataModel)) ?? [])
+                : [];
         },
     };
 }
@@ -82,9 +84,13 @@ export function defaultRelationshipTypesQueryOptions(
     return {
         queryKey: contentRecordRelationshipQueryKeys.defaultRelationshipTypes(),
         queryFn: async (): Promise<DefaultRelationshipTypeIds> => {
-            const dataModel =
+            const defaultRelationshipTypesDataModel =
                 contentRecordRelationshipContext.createDefaultRelationshipTypesDataModel();
-            return dataModel ? toDefaultRelationshipTypeIds(await loadSettingValue(dataModel)) : {};
+            return defaultRelationshipTypesDataModel
+                ? toDefaultRelationshipTypeIds(
+                      await loadSettingValue(defaultRelationshipTypesDataModel)
+                  )
+                : {};
         },
     };
 }

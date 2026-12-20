@@ -46,11 +46,12 @@ const emit = defineEmits<{
 }>();
 
 const contentContext = useContentContext();
-const dataModel = useContentRecordRelationshipContext().createContentRelationshipDataModel(
-    props.contentRelationship
-        ? ContentRelationshipDataModel.attributesFromListed(props.contentRelationship)
-        : undefined
-);
+const contentRelationshipDataModel =
+    useContentRecordRelationshipContext().createContentRelationshipDataModel(
+        props.contentRelationship
+            ? ContentRelationshipDataModel.attributesFromListed(props.contentRelationship)
+            : undefined
+    );
 const isNew = props.contentRelationship === null;
 
 /**
@@ -67,7 +68,7 @@ interface OtherContent {
 /**
  * Which end the entry is.
  */
-const side = ref(dataModel.sideOf(props.contentId));
+const side = ref(contentRelationshipDataModel.sideOf(props.contentId));
 
 /**
  * The entry at the other end, once chosen.
@@ -86,7 +87,11 @@ const typeLabelOf = (type: string, fallback: string) =>
  * Sets the entries at both ends, from the side and the other entry.
  */
 const setEnds = () =>
-    dataModel.setEnds(props.contentId, side.value, otherContent.value?.id ?? null);
+    contentRelationshipDataModel.setEnds(
+        props.contentId,
+        side.value,
+        otherContent.value?.id ?? null
+    );
 
 /**
  * The types to choose from, from both sides.
@@ -110,7 +115,8 @@ const typeChoices = computed(() =>
  */
 const typeChoice = computed<string | null>({
     get: () => {
-        const relationshipTypeId = dataModel.attributes.record_relationship_type_id;
+        const relationshipTypeId =
+            contentRelationshipDataModel.attributes.record_relationship_type_id;
         return relationshipTypeId === null ? null : `${relationshipTypeId}:${side.value}`;
     },
     set: choice => {
@@ -118,7 +124,8 @@ const typeChoice = computed<string | null>({
             return;
         }
         const parsed = parseRelationshipTypeChoice(choice);
-        dataModel.attributes.record_relationship_type_id = parsed.relationshipTypeId;
+        contentRelationshipDataModel.attributes.record_relationship_type_id =
+            parsed.relationshipTypeId;
         side.value = parsed.side;
         setEnds();
     },
@@ -132,7 +139,7 @@ const chooseDefaultType = () => {
     if (
         isNew &&
         defaultId !== null &&
-        dataModel.attributes.record_relationship_type_id === null &&
+        contentRelationshipDataModel.attributes.record_relationship_type_id === null &&
         props.relationshipTypes.some(type => Number(type.id) === defaultId)
     ) {
         typeChoice.value = `${defaultId}:a`;
@@ -211,7 +218,7 @@ watch(picked, value => {
 /**
  * Whether the note's line shows: once there's a note, or the Note button is clicked.
  */
-const isNoteShown = ref(!!dataModel.attributes.note);
+const isNoteShown = ref(!!contentRelationshipDataModel.attributes.note);
 const noteRef = useTemplateRef<HTMLElement>('note');
 
 /**
@@ -223,18 +230,18 @@ const toggleNote = () => {
     if (isNoteShown.value) {
         nextTick(() => noteRef.value?.querySelector('input')?.focus());
     } else {
-        dataModel.attributes.note = null;
+        contentRelationshipDataModel.attributes.note = null;
     }
 };
 
 // ~ Saving and removing
 
-const { submit, isSubmitting, formError } = useFormModelSubmit(dataModel, {
+const { submit, isSubmitting, formError } = useFormModelSubmit(contentRelationshipDataModel, {
     onSuccess: saved => {
         emit('saved', saved);
         if (isNew) {
             // ~ Cleared for the next one
-            dataModel.reset();
+            contentRelationshipDataModel.reset();
             side.value = 'a';
             otherContent.value = null;
             picked.value = null;
@@ -247,7 +254,7 @@ const { submit, isSubmitting, formError } = useFormModelSubmit(dataModel, {
 
 const { confirmDelete, deleting } = useDeleteRecord<ListedContentRelationship>({
     label: 'Relationship',
-    remove: () => dataModel.delete(),
+    remove: () => contentRelationshipDataModel.delete(),
     message: relationship =>
         `Remove "${relationship.label} ${relationship.otherContent.name}"? The entries themselves stay.`,
     onDeleted: relationship => emit('deleted', relationship.id),
@@ -259,10 +266,10 @@ const { confirmDelete, deleting } = useDeleteRecord<ListedContentRelationship>({
  */
 const canSave = computed(
     () =>
-        dataModel.hasUnsavedChanges &&
+        contentRelationshipDataModel.hasUnsavedChanges &&
         (!isNew ||
             (otherContent.value !== null &&
-                dataModel.attributes.record_relationship_type_id !== null))
+                contentRelationshipDataModel.attributes.record_relationship_type_id !== null))
 );
 
 const busy = computed(() => isSubmitting.value || deleting.value);
@@ -280,7 +287,7 @@ const saveButton = computed(() =>
           }
         : {
               label: 'Save',
-              ...saveButtonState(dataModel, {
+              ...saveButtonState(contentRelationshipDataModel, {
                   saving: isSubmitting.value,
                   blocked: deleting.value,
               }),
@@ -292,7 +299,7 @@ const saveButton = computed(() =>
  */
 const errors = computed(() =>
     (['record_relationship_type_id', 'content_id_a', 'content_id_b'] as const).flatMap(attribute =>
-        dataModel.getErrors(attribute)
+        contentRelationshipDataModel.getErrors(attribute)
     )
 );
 </script>
@@ -309,7 +316,9 @@ const errors = computed(() =>
                 placeholder="Relationship type…"
                 aria-label="Relationship type"
                 size="small"
-                :invalid="dataModel.getErrors('record_relationship_type_id').length > 0"
+                :invalid="
+                    contentRelationshipDataModel.getErrors('record_relationship_type_id').length > 0
+                "
                 :disabled="busy" />
             <div v-if="!isNew && otherContent" class="content-relationship-form__other">
                 <Tag
@@ -336,8 +345,8 @@ const errors = computed(() =>
                 size="small"
                 fluid
                 :invalid="
-                    dataModel.getErrors('content_id_a').length > 0 ||
-                    dataModel.getErrors('content_id_b').length > 0
+                    contentRelationshipDataModel.getErrors('content_id_a').length > 0 ||
+                    contentRelationshipDataModel.getErrors('content_id_b').length > 0
                 "
                 :disabled="busy"
                 @complete="search"
@@ -392,7 +401,7 @@ const errors = computed(() =>
         </Message>
         <div v-if="isNoteShown" ref="note" class="content-relationship-form__note">
             <DataModelText
-                :data-model="dataModel"
+                :data-model="contentRelationshipDataModel"
                 attribute="note"
                 :label="null"
                 :hint="null"

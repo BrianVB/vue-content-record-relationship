@@ -29,13 +29,19 @@ const defaultRelationshipTypesQuery = useDefaultRelationshipTypesQuery();
 const relationshipTypesQuery = useRelationshipTypesQuery();
 
 // ~ The plugin only shows the box when the app keeps the setting
-const created = useContentRecordRelationshipContext().createDefaultRelationshipTypesDataModel();
-if (!created) {
+const defaultRelationshipTypesDataModel =
+    useContentRecordRelationshipContext().createDefaultRelationshipTypesDataModel() ??
+    throwSettingsNotKept();
+
+/**
+ * Stops the box when nothing keeps the setting, which the plugin rules out.
+ * @returns Never: it throws
+ */
+function throwSettingsNotKept(): never {
     throw new Error(
         'vue-content-record-relationship: nothing keeps the default relationship types.'
     );
 }
-const dataModel = created;
 
 /**
  * The defaults with their keys in order, so the same defaults always compare the same, however
@@ -57,11 +63,11 @@ const loaded = ref(false);
 watch(
     () => defaultRelationshipTypesQuery.data.value,
     saved => {
-        if (!saved || dataModel.hasUnsavedChanges) {
+        if (!saved || defaultRelationshipTypesDataModel.hasUnsavedChanges) {
             return;
         }
-        dataModel.setNewCleanState({
-            ...copyJsonData(dataModel.attributes),
+        defaultRelationshipTypesDataModel.setNewCleanState({
+            ...copyJsonData(defaultRelationshipTypesDataModel.attributes),
             value: inKeyOrder(saved),
         });
         loaded.value = true;
@@ -94,7 +100,8 @@ const relationshipTypeOptions = computed(() => [
  * @param contentType A content type's ID
  * @returns Its default relationship type, or null
  */
-const defaultOf = (contentType: string) => dataModel.attributes.value?.[contentType] ?? null;
+const defaultOf = (contentType: string) =>
+    defaultRelationshipTypesDataModel.attributes.value?.[contentType] ?? null;
 
 /**
  * Sets a content type's default; none leaves it out.
@@ -102,24 +109,24 @@ const defaultOf = (contentType: string) => dataModel.attributes.value?.[contentT
  * @param relationshipTypeId The type, or null for none
  */
 const setDefault = (contentType: string, relationshipTypeId: number | null) => {
-    const defaults = { ...(dataModel.attributes.value ?? {}) };
+    const defaults = { ...(defaultRelationshipTypesDataModel.attributes.value ?? {}) };
     if (relationshipTypeId === null) {
         delete defaults[contentType];
     } else {
         defaults[contentType] = relationshipTypeId;
     }
-    dataModel.attributes.value = inKeyOrder(defaults);
+    defaultRelationshipTypesDataModel.attributes.value = inKeyOrder(defaults);
 };
 
-const { submit, isSubmitting, formError } = useFormModelSubmit(dataModel, {
+const { submit, isSubmitting, formError } = useFormModelSubmit(defaultRelationshipTypesDataModel, {
     onSuccess: saved => {
         queryClient.setQueryData(
             contentRecordRelationshipQueryKeys.defaultRelationshipTypes(),
             toDefaultRelationshipTypeIds(saved.value)
         );
         // ~ An empty object is saved as a list (`[]`): back to the shape the box edits
-        dataModel.setNewCleanState({
-            ...copyJsonData(dataModel.attributes),
+        defaultRelationshipTypesDataModel.setNewCleanState({
+            ...copyJsonData(defaultRelationshipTypesDataModel.attributes),
             value: inKeyOrder(toDefaultRelationshipTypeIds(saved.value)),
         });
         toast.add({
@@ -130,9 +137,14 @@ const { submit, isSubmitting, formError } = useFormModelSubmit(dataModel, {
     },
 });
 const saveButton = computed(() =>
-    saveButtonState(dataModel, { saving: isSubmitting.value, blocked: !loaded.value })
+    saveButtonState(defaultRelationshipTypesDataModel, {
+        saving: isSubmitting.value,
+        blocked: !loaded.value,
+    })
 );
-useUnsavedChangesGuard(() => dataModel.hasUnsavedChanges && !isSubmitting.value);
+useUnsavedChangesGuard(
+    () => defaultRelationshipTypesDataModel.hasUnsavedChanges && !isSubmitting.value
+);
 
 const loading = computed(
     () => defaultRelationshipTypesQuery.isLoading.value || relationshipTypesQuery.isLoading.value
@@ -143,7 +155,7 @@ const loadError = computed(
         relationshipTypesQuery.error.value?.message ??
         null
 );
-const valueErrors = computed(() => dataModel.getErrors('value'));
+const valueErrors = computed(() => defaultRelationshipTypesDataModel.getErrors('value'));
 </script>
 
 <template>
