@@ -10,7 +10,7 @@ import {
 import { ContentRelationshipDataModel } from '../src/models/ContentRelationshipDataModel';
 import type { ContentRelationshipAttributes } from '../src/models/ContentRelationshipDataModel';
 import type { ContentRelationshipTypeSetting } from '../src/types';
-import { DRAWS_ON, RELATIONSHIP_TYPES } from './support';
+import { DRAWS_ON, RELATIONSHIP_TYPES } from './fixtures';
 
 /**
  * "led to" for journals, "echoes" for all content.

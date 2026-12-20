@@ -125,10 +125,10 @@ export function createContentRecordRelationship(
             };
             app.provide(CONTENT_RECORD_RELATIONSHIP_INJECTION_KEY, context);
 
-            const blocks = getBlockRegistry(app);
-            blocks.add('contentFormLeftCol', formEntries);
+            const blockRegistry = getBlockRegistry(app);
+            blockRegistry.add('contentFormLeftCol', formEntries);
             // ~ After Classification (20), each only when the app keeps its setting
-            blocks.add(CONTENT_SETTINGS_BLOCK_NODE, {
+            blockRegistry.add(CONTENT_SETTINGS_BLOCK_NODE, {
                 relationshipTypes: {
                     component: ContentRelationshipTypeSettingsBox,
                     position: 30,

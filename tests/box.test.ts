@@ -7,7 +7,8 @@ import Select from 'primevue/select';
 import { afterEach, describe, expect, it } from 'vitest';
 import ContentRelationshipForm from '../src/components/ContentRelationshipForm.vue';
 import ContentRelationshipsBox from '../src/components/ContentRelationshipsBox.vue';
-import { DRAWS_ON, JournalType, journalEntry, LED_TO, mountPage, unmountPages } from './support';
+import { DRAWS_ON, LED_TO } from './fixtures';
+import { JournalType, journalEntry, mountPage, unmountPages } from './support';
 import type { PageOptions } from './support';
 
 afterEach(unmountPages);
