@@ -7,9 +7,9 @@ import {
 } from '@au/vue-conditional-settings';
 import { useUnsavedChangesGuard } from '@au/vue-crud';
 import { saveButtonState, useFormModelSubmit } from '@au/vue-data-model';
-import type { FilterConditionEntry } from '@au/vue-filter-builder';
 import { relationshipTypeRoute, useRelationshipTypesQuery } from '@au/vue-record-relationship';
 import { copyJsonData } from '@au/vue-utilities';
+import type { FieldCondition } from '@au/vue-utilities';
 import { useQueryClient } from '@tanstack/vue-query';
 import Button from 'primevue/button';
 import Message from 'primevue/message';
@@ -49,7 +49,7 @@ function throwSettingsNotKept(): never {
 
 // ~ What conditions may test, from the page (the content type, so far)
 const conditionContext = useConditionContext();
-const defaultNewCondition = computed<FilterConditionEntry>(() => ({
+const defaultNewFilterCondition = computed<FieldCondition>(() => ({
     [conditionContext.propertyOptions.value[0]?.value ?? 'type']: { in: [] },
 }));
 
@@ -188,7 +188,7 @@ const makeNewSetting = () => ({
                 :settings="settings"
                 :make-new-setting="makeNewSetting"
                 :property-options="conditionContext.propertyOptions.value"
-                :default-new-condition="defaultNewCondition"
+                :default-new-filter-condition="defaultNewFilterCondition"
                 setting-label="relationship type"
                 empty-text="With none here, every relationship type is offered for all content."
                 everything-text="It's offered for all content.">
