@@ -1,9 +1,13 @@
 import type { ApiResource } from '@au/vue-api';
 import { fakeResource } from '@au/vue-api/testing';
 import { provideConditionContext } from '@au/vue-conditional-settings';
-import { CONTENT_INJECTION_KEY, ContentDataModel, ContentType } from '@au/vue-content';
+import {
+    CONTENT_INJECTION_KEY,
+    ContentDataModel,
+    ContentType,
+    contentTypeFilterProperty,
+} from '@au/vue-content';
 import type { ContentAttributes, ContentSearchResult } from '@au/vue-content';
-import { contentTypeFilterProperty } from '@au/vue-content-settings';
 import { VueDataModel } from '@au/vue-data-model';
 import { RECORD_RELATIONSHIP_INJECTION_KEY } from '@au/vue-record-relationship';
 import type { RelationshipTypeAttributes } from '@au/vue-record-relationship';
