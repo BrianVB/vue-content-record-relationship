@@ -73,9 +73,9 @@ export interface SettingRecordAttributes<V> {
 export class SettingRecord<V> extends VueDataModel<SettingRecordAttributes<V>> {
     constructor(
         key: string,
-        private readonly apiResource: ApiResource<SettingRecordAttributes<V>>
+        apiResource: ApiResource<SettingRecordAttributes<V>>
     ) {
-        super({ key, value: null });
+        super(apiResource, { key, value: null });
     }
 
     override get attributeDefaults(): SettingRecordAttributes<V> {
@@ -84,10 +84,6 @@ export class SettingRecord<V> extends VueDataModel<SettingRecordAttributes<V>> {
 
     override get primaryKey(): (keyof SettingRecordAttributes<V> & string)[] {
         return ['key'];
-    }
-
-    override get resource() {
-        return this.apiResource;
     }
 }
 

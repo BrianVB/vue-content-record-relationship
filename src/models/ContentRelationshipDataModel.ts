@@ -26,8 +26,6 @@ export interface ContentRelationshipAttributes {
  * type, its note and which end each entry is (A and B swapped).
  */
 export class ContentRelationshipDataModel extends VueDataModel<ContentRelationshipAttributes> {
-    private readonly apiResource: ApiResource<ContentRelationshipAttributes>;
-
     /**
      * @param apiResource The relationships API resource
      * @param attributes A saved relationship's attributes, or nothing for a new one
@@ -36,8 +34,7 @@ export class ContentRelationshipDataModel extends VueDataModel<ContentRelationsh
         apiResource: ApiResource<ContentRelationshipAttributes>,
         attributes?: ContentRelationshipAttributes
     ) {
-        super(attributes ?? ContentRelationshipDataModel.defaults());
-        this.apiResource = apiResource;
+        super(apiResource, attributes ?? ContentRelationshipDataModel.defaults());
     }
 
     /**
@@ -86,10 +83,6 @@ export class ContentRelationshipDataModel extends VueDataModel<ContentRelationsh
 
     override isAttributeRequired(attribute: keyof ContentRelationshipAttributes & string): boolean {
         return ['content_id_a', 'content_id_b', 'record_relationship_type_id'].includes(attribute);
-    }
-
-    override get resource(): ApiResource<ContentRelationshipAttributes> {
-        return this.apiResource;
     }
 
     /**

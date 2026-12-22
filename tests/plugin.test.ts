@@ -15,12 +15,12 @@ vi.mock('@au/vue-api', () => ({ getApiContext: () => ({ client: { get }, resourc
  * A setting's data model, as a storage package's would be.
  */
 class Setting extends VueDataModel<{ value: unknown }> {
-    override get attributeDefaults() {
-        return { value: null };
+    constructor() {
+        super({} as never);
     }
 
-    override get resource() {
-        return {} as never;
+    override get attributeDefaults() {
+        return { value: null };
     }
 }
 
