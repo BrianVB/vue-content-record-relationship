@@ -135,7 +135,9 @@ const help =
                 label="About related content"
                 :text="help" />
         </template>
-        <p v-if="contentId === null" class="content-relationships-box__muted">
+        <p
+            v-if="contentId === null"
+            class="content-relationships-box__muted text-muted-color italic">
             Save the entry to relate it to other entries.
         </p>
         <Skeleton v-else-if="loading" height="4rem" />
@@ -144,14 +146,16 @@ const help =
         </Message>
         <p
             v-else-if="!relationshipTypes.length && !sortedRelationships.length"
-            class="content-relationships-box__muted">
+            class="content-relationships-box__muted text-muted-color italic">
             There are no relationship types yet.
             <RouterLink :to="relationshipTypeRoute()">Add one</RouterLink>
             to relate entries.
         </p>
         <template v-else>
             <h3 class="content-relationships-box__heading">Add Related Content</h3>
-            <p v-if="!offeredTypes.length" class="content-relationships-box__muted">
+            <p
+                v-if="!offeredTypes.length"
+                class="content-relationships-box__muted text-muted-color italic">
                 No relationship types are offered for this entry.
                 <RouterLink :to="contentSettingsRoute()">Change that</RouterLink>
                 in the content settings.
@@ -162,14 +166,17 @@ const help =
                 :relationship-types="offeredTypes"
                 :default-relationship-type-id="defaultRelationshipTypeId"
                 @saved="markRelationshipsStale" />
-            <ul class="content-relationships-box__list">
-                <li v-if="!sortedRelationships.length" class="content-relationships-box__muted">
+            <ul
+                class="content-relationships-box__list flex flex-col mt-4 mb-0 p-0 list-none border border-surface rounded-border">
+                <li
+                    v-if="!sortedRelationships.length"
+                    class="content-relationships-box__muted p-3 text-muted-color italic">
                     No related content yet.
                 </li>
                 <li
                     v-for="relationship in sortedRelationships"
                     :key="relationship.id"
-                    class="content-relationships-box__item">
+                    class="content-relationships-box__item p-3 not-first:border-t border-surface">
                     <ContentRelationshipForm
                         :content-id="contentId"
                         :content-relationship="relationship"
@@ -183,33 +190,15 @@ const help =
 </template>
 
 <style lang="scss">
+// ~ What's kept here has no utility that works: Sakai's own `p` and heading rules aren't in a
+// ~ layer, so they beat utility classes. The list's layout is utility classes in the template.
 .content-relationships-box__muted {
     margin: 0;
-    color: var(--p-text-muted-color);
-    font-style: italic;
 }
 
 .content-relationships-box__heading {
     margin: 0 0 0.5rem;
     font-size: 1rem;
     font-weight: 600;
-}
-
-.content-relationships-box__list {
-    display: flex;
-    flex-direction: column;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-    border: 1px solid var(--p-content-border-color);
-    border-radius: var(--p-content-border-radius);
-
-    > li {
-        padding: 0.75rem;
-
-        & + li {
-            border-top: 1px solid var(--p-content-border-color);
-        }
-    }
 }
 </style>

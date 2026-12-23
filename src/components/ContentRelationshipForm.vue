@@ -305,8 +305,8 @@ const errors = computed(() =>
 </script>
 
 <template>
-    <div class="content-relationship-form">
-        <div class="content-relationship-form__line">
+    <div class="content-relationship-form flex flex-col gap-2">
+        <div class="content-relationship-form__line flex flex-wrap items-center gap-2">
             <Select
                 v-model="typeChoice"
                 class="content-relationship-form__type"
@@ -322,12 +322,12 @@ const errors = computed(() =>
                 :disabled="busy" />
             <div v-if="!isNew && otherContent" class="content-relationship-form__other">
                 <Tag
-                    class="content-relationship-form__badge"
+                    class="content-relationship-form__badge shrink-0"
                     :class="`content-relationship-form__badge--${otherContent.type}`"
                     severity="secondary"
                     :value="typeLabelOf(otherContent.type, otherContent.typeLabel)" />
                 <RouterLink
-                    class="content-relationship-form__name"
+                    class="content-relationship-form__name truncate italic"
                     :to="contentRoute(otherContent.type, 'update', { id: otherContent.id })"
                     :title="otherContent.name">
                     {{ otherContent.name }}
@@ -352,13 +352,13 @@ const errors = computed(() =>
                 @complete="search"
                 @option-select="event => chooseOtherContent(event.value)">
                 <template #option="{ option }">
-                    <span class="content-relationship-form__option">
+                    <span class="content-relationship-form__option inline-flex items-center gap-2">
                         <Tag severity="secondary" :value="option.typeLabel" />
                         {{ option.name }}
                     </span>
                 </template>
             </AutoComplete>
-            <div class="content-relationship-form__buttons">
+            <div class="content-relationship-form__buttons flex gap-2 ml-auto">
                 <Button
                     :icon="isNoteShown ? 'pi pi-times' : 'pi pi-plus'"
                     label="Note"
@@ -411,48 +411,15 @@ const errors = computed(() =>
 </template>
 
 <style lang="scss">
-.content-relationship-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.content-relationship-form__line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-}
-
+// ~ The other entry, shown as a link or picked with PrimeVue's AutoComplete (whose own display
+// ~ beats utility classes), and its share of the line. The rest is utility classes in the
+// ~ template.
 .content-relationship-form__other {
     display: flex;
     flex: 1 1 12rem;
     align-items: center;
     gap: 0.5rem;
     min-width: 0;
-}
-
-.content-relationship-form__name {
-    overflow: hidden;
-    font-style: italic;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.content-relationship-form__badge {
-    flex-shrink: 0;
-}
-
-.content-relationship-form__option {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.content-relationship-form__buttons {
-    display: flex;
-    gap: 0.5rem;
-    margin-left: auto;
 }
 
 .content-relationship-form__note .data-model-field {

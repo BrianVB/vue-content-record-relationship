@@ -178,7 +178,7 @@ const makeNewSetting = () => ({
         </Message>
         <p
             v-else-if="!relationshipTypeOptions.length"
-            class="content-relationship-type-settings-box__empty">
+            class="content-relationship-type-settings-box__empty text-muted-color">
             There are no relationship types yet.
             <RouterLink :to="relationshipTypeRoute()">Add one</RouterLink>
             to relate entries.
@@ -227,8 +227,8 @@ const makeNewSetting = () => ({
 </template>
 
 <style lang="scss">
+// ~ Its margin: Sakai's own `p` rule isn't in a layer, so it beats a utility class
 .content-relationship-type-settings-box__empty {
     margin: 0;
-    color: var(--p-text-muted-color);
 }
 </style>

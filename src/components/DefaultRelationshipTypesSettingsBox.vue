@@ -173,13 +173,14 @@ const valueErrors = computed(() => defaultRelationshipTypesDataModel.getErrors('
         </Message>
         <p
             v-else-if="relationshipTypeOptions.length === 1"
-            class="default-relationship-types-settings-box__empty">
+            class="default-relationship-types-settings-box__empty text-muted-color">
             There are no relationship types yet.
             <RouterLink :to="relationshipTypeRoute()">Add one</RouterLink>
             to relate entries.
         </p>
         <template v-else-if="loaded">
-            <div class="default-relationship-types-settings-box__rows">
+            <div
+                class="default-relationship-types-settings-box__rows grid items-center gap-x-4 gap-y-3">
                 <template v-for="contentType in contentTypes" :key="contentType.id">
                     <label :for="`default-relationship-type-${contentType.id}`">
                         {{ contentType.labelPlural }}
@@ -218,15 +219,13 @@ const valueErrors = computed(() => defaultRelationshipTypesDataModel.getErrors('
 </template>
 
 <style lang="scss">
+// ~ What has no utility: the note's margin (Sakai's own `p` rule isn't in a layer, so it beats a
+// ~ utility class) and the rows' columns. The rest is utility classes in the template.
 .default-relationship-types-settings-box__empty {
     margin: 0;
-    color: var(--p-text-muted-color);
 }
 
 .default-relationship-types-settings-box__rows {
-    display: grid;
     grid-template-columns: max-content minmax(12rem, 20rem);
-    align-items: center;
-    gap: 0.75rem 1rem;
 }
 </style>
