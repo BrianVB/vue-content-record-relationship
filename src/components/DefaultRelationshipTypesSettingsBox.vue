@@ -173,7 +173,7 @@ const valueErrors = computed(() => defaultRelationshipTypesDataModel.getErrors('
         </Message>
         <p
             v-else-if="relationshipTypeOptions.length === 1"
-            class="default-relationship-types-settings-box__empty text-muted-color">
+            class="m-0 text-muted-color">
             There are no relationship types yet.
             <RouterLink :to="relationshipTypeRoute()">Add one</RouterLink>
             to relate entries.
@@ -219,12 +219,7 @@ const valueErrors = computed(() => defaultRelationshipTypesDataModel.getErrors('
 </template>
 
 <style lang="scss">
-// ~ What has no utility: the note's margin (Sakai's own `p` rule isn't in a layer, so it beats a
-// ~ utility class) and the rows' columns. The rest is utility classes in the template.
-.default-relationship-types-settings-box__empty {
-    margin: 0;
-}
-
+// ~ What has no utility: the rows' columns. The rest is utility classes in the template.
 .default-relationship-types-settings-box__rows {
     grid-template-columns: max-content minmax(12rem, 20rem);
 }

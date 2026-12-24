@@ -320,7 +320,9 @@ const errors = computed(() =>
                     contentRelationshipDataModel.getErrors('record_relationship_type_id').length > 0
                 "
                 :disabled="busy" />
-            <div v-if="!isNew && otherContent" class="content-relationship-form__other">
+            <div
+                v-if="!isNew && otherContent"
+                class="flex grow basis-48 items-center gap-2 min-w-0">
                 <Tag
                     class="content-relationship-form__badge shrink-0"
                     :class="`content-relationship-form__badge--${otherContent.type}`"
@@ -336,7 +338,7 @@ const errors = computed(() =>
             <AutoComplete
                 v-else
                 v-model="picked"
-                class="content-relationship-form__other"
+                class="flex grow basis-48 items-center gap-2 min-w-0"
                 :suggestions="suggestions"
                 :loading="contentSearchQuery.isFetching.value"
                 option-label="name"
@@ -421,17 +423,7 @@ const errors = computed(() =>
 </template>
 
 <style lang="scss">
-// ~ The other entry, shown as a link or picked with PrimeVue's AutoComplete (whose own display
-// ~ beats utility classes), and its share of the line. The rest is utility classes in the
-// ~ template.
-.content-relationship-form__other {
-    display: flex;
-    flex: 1 1 12rem;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-}
-
+// ~ The note's field: DataModelText's own margin, which the note doesn't want
 .content-relationship-form__note .data-model-field {
     margin-bottom: 0;
 }

@@ -137,7 +137,7 @@ const help =
         </template>
         <p
             v-if="contentId === null"
-            class="content-relationships-box__muted text-muted-color italic">
+            class="m-0 text-muted-color italic">
             Save the entry to relate it to other entries.
         </p>
         <Skeleton v-else-if="loading" height="4rem" />
@@ -146,16 +146,16 @@ const help =
         </Message>
         <p
             v-else-if="!relationshipTypes.length && !sortedRelationships.length"
-            class="content-relationships-box__muted text-muted-color italic">
+            class="m-0 text-muted-color italic">
             There are no relationship types yet.
             <RouterLink :to="relationshipTypeRoute()">Add one</RouterLink>
             to relate entries.
         </p>
         <template v-else>
-            <h3 class="content-relationships-box__heading">Add Related Content</h3>
+            <h3 class="mt-0 mb-2 text-base font-semibold">Add Related Content</h3>
             <p
                 v-if="!offeredTypes.length"
-                class="content-relationships-box__muted text-muted-color italic">
+                class="m-0 text-muted-color italic">
                 No relationship types are offered for this entry.
                 <RouterLink :to="contentSettingsRoute()">Change that</RouterLink>
                 in the content settings.
@@ -174,7 +174,7 @@ const help =
                 <li
                     v-if="!sortedRelationships.length"
                     key="none"
-                    class="content-relationships-box__muted p-3 text-muted-color italic">
+                    class="m-0 p-3 text-muted-color italic">
                     No related content yet.
                 </li>
                 <li
@@ -192,17 +192,3 @@ const help =
         </template>
     </CollapsibleContentBox>
 </template>
-
-<style lang="scss">
-// ~ What's kept here has no utility that works: Sakai's own `p` and heading rules aren't in a
-// ~ layer, so they beat utility classes. The list's layout is utility classes in the template.
-.content-relationships-box__muted {
-    margin: 0;
-}
-
-.content-relationships-box__heading {
-    margin: 0 0 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-}
-</style>
