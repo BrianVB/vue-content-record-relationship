@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CollapsibleContentBox, HelpButton } from '@au/vue-components';
+import { CollapsibleContentBox, HelpButton, ListTransition } from '@au/vue-components';
 import { useContentContext } from '@au/vue-content';
 import type { ContentDataModel, ContentType } from '@au/vue-content';
 import { contentSettingsRoute } from '@au/vue-content-settings';
@@ -166,10 +166,14 @@ const help =
                 :relationship-types="offeredTypes"
                 :default-relationship-type-id="defaultRelationshipTypeId"
                 @saved="markRelationshipsStale" />
-            <ul
+            <!-- ~ An added relationship grows in and fades in, and a removed one shrinks away and
+                 ~ fades out, so the list's height changes smoothly -->
+            <ListTransition
+                tag="ul"
                 class="content-relationships-box__list flex flex-col mt-4 mb-0 p-0 list-none border border-surface rounded-border">
                 <li
                     v-if="!sortedRelationships.length"
+                    key="none"
                     class="content-relationships-box__muted p-3 text-muted-color italic">
                     No related content yet.
                 </li>
@@ -184,7 +188,7 @@ const help =
                         @saved="markRelationshipsStale"
                         @deleted="markRelationshipsStale" />
                 </li>
-            </ul>
+            </ListTransition>
         </template>
     </CollapsibleContentBox>
 </template>

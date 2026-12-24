@@ -359,10 +359,20 @@ const errors = computed(() =>
                 </template>
             </AutoComplete>
             <div class="content-relationship-form__buttons flex gap-2 ml-auto">
+                <!-- ~ One + icon that turns 45° into an × while the note shows -->
                 <Button
-                    :icon="isNoteShown ? 'pi pi-times' : 'pi pi-plus'"
+                    icon="pi pi-plus"
+                    :pt="{
+                        icon: {
+                            class: [
+                                'transition-transform duration-200 motion-reduce:transition-none',
+                                { 'rotate-45': isNoteShown },
+                            ],
+                        },
+                    }"
                     label="Note"
                     :title="isNoteShown ? 'Remove the note' : 'Add a note'"
+                    :aria-expanded="isNoteShown"
                     severity="secondary"
                     outlined
                     size="small"
