@@ -88,11 +88,9 @@ const defaultRelationshipTypeId = computed(() =>
 
 /**
  * @param type A content type's ID
- * @param fallback What the server calls it
- * @returns The registered type's label, or the fallback for a type the app doesn't register
+ * @returns The registered type's label, or "Content" for a type the app doesn't register
  */
-const typeLabelOf = (type: string, fallback: string) =>
-    contentContext.getType(type)?.label ?? fallback;
+const typeLabelOf = (type: string) => contentContext.getType(type)?.label ?? 'Content';
 
 /**
  * The relationships by how they read from the entry, the other entry's type, then its name.
@@ -101,8 +99,8 @@ const sortedRelationships = computed(() =>
     [...(contentRelationshipsQuery.data.value ?? [])].sort(
         (first, second) =>
             first.label.localeCompare(second.label) ||
-            typeLabelOf(first.otherContent.type, first.otherContent.typeLabel).localeCompare(
-                typeLabelOf(second.otherContent.type, second.otherContent.typeLabel)
+            typeLabelOf(first.otherContent.type).localeCompare(
+                typeLabelOf(second.otherContent.type)
             ) ||
             first.otherContent.name.localeCompare(second.otherContent.name)
     )
@@ -135,9 +133,7 @@ const help =
                 label="About related content"
                 :text="help" />
         </template>
-        <p
-            v-if="contentId === null"
-            class="m-0 text-muted-color italic">
+        <p v-if="contentId === null" class="m-0 text-muted-color italic">
             Save the entry to relate it to other entries.
         </p>
         <Skeleton v-else-if="loading" height="4rem" />
@@ -153,9 +149,7 @@ const help =
         </p>
         <template v-else>
             <h3 class="mt-0 mb-2 text-base font-semibold">Add Related Content</h3>
-            <p
-                v-if="!offeredTypes.length"
-                class="m-0 text-muted-color italic">
+            <p v-if="!offeredTypes.length" class="m-0 text-muted-color italic">
                 No relationship types are offered for this entry.
                 <RouterLink :to="contentSettingsRoute()">Change that</RouterLink>
                 in the content settings.

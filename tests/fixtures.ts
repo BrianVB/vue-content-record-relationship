@@ -52,7 +52,6 @@ export const LED_TO: ListedContentRelationship = {
     otherContent: {
         id: 128,
         type: 'workbook',
-        typeLabel: 'Workbook Entries',
         name: 'Read the novels',
     },
 };
@@ -72,7 +71,6 @@ export const DRAWS_ON: ListedContentRelationship = {
     otherContent: {
         id: 130,
         type: 'workbook',
-        typeLabel: 'Workbook Entries',
         name: 'Fix the gutters',
     },
 };

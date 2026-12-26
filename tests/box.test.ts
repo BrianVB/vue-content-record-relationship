@@ -57,7 +57,7 @@ describe('ContentRelationshipsBox', () => {
         expect(listContentRelationships).not.toHaveBeenCalled();
     });
 
-    it("lists the entry's relationships by how they read, with the registered type's label and a link", async () => {
+    it("lists the entry's relationships by how they read, with the registered type's label and icon and a link", async () => {
         const { wrapper, listContentRelationships } = await mountBox();
 
         expect(listContentRelationships).toHaveBeenCalledWith(111, expect.anything());
@@ -65,6 +65,8 @@ describe('ContentRelationshipsBox', () => {
         expect(saved.map(line => typeSelectOf(line).props('modelValue'))).toEqual(['4:b', '5:a']);
         expect(saved[0].text()).toContain('Workbook Entry');
         expect(saved[0].text()).not.toContain('Workbook Entries');
+        // ~ The type's badge has its icon
+        expect(saved[0].find('.p-tag .p-tag-icon').classes()).toContain('pi-briefcase');
         expect(saved[0].find('a').attributes('href')).toBe('/content/workbook/update?id=130');
         // ~ A saved note shows on its own line
         expect((saved[0].find('input[placeholder="Note"]').element as HTMLInputElement).value).toBe(
@@ -91,7 +93,7 @@ describe('ContentRelationshipsBox', () => {
         expect(searchResource.list).toHaveBeenCalledWith({ search: 'Rain' }, expect.anything());
         // ~ The entry itself isn't offered
         expect(picker.props('suggestions')).toEqual([
-            { id: 140, type: 'workbook', name: 'Rain barrel', typeLabel: 'Workbook Entry' },
+            { id: 140, type: 'workbook', name: 'Rain barrel' },
         ]);
         picker.vm.$emit('option-select', { value: picker.props('suggestions')![0] });
         await flushPromises();

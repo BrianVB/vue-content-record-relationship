@@ -57,6 +57,10 @@ export class WorkbookType extends ContentType {
     override get label() {
         return 'Workbook Entry';
     }
+
+    override get icon() {
+        return 'pi pi-briefcase';
+    }
 }
 
 /**
@@ -71,10 +75,7 @@ export interface SettingRecordAttributes<V> {
  * A setting's data model, as a storage package's would be.
  */
 export class SettingRecord<V> extends VueDataModel<SettingRecordAttributes<V>> {
-    constructor(
-        key: string,
-        apiResource: ApiResource<SettingRecordAttributes<V>>
-    ) {
+    constructor(key: string, apiResource: ApiResource<SettingRecordAttributes<V>>) {
         super(apiResource, { key, value: null });
     }
 

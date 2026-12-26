@@ -17,7 +17,7 @@ Add `@import '@au/vue-content-record-relationship/source.css';` to the app's Tai
 
 The relationships are at `/content-record-relationship/api/v1/content-relationships` (`apiBaseUrl` changes the base). `useContentRecordRelationshipContext()` gives:
 
-- `listContentRelationships(contentId)`: every relationship of an entry, read from its side (`GET ?contentId=`): the record, `isInverse`, `label` (the type's name or inverse name) and `otherContent` (`{ id, type, typeLabel, name }`);
+- `listContentRelationships(contentId)`: every relationship of an entry, read from its side (`GET ?contentId=`): the record, `isInverse`, `label` (the type's name or inverse name) and `otherContent` (`{ id, type, name }`, named by its registered content type, or "Content" for a type the app doesn't register);
 - `createContentRelationshipDataModel(attributes?)`: a `ContentRelationshipDataModel` (`content_id_a`, `content_id_b`, `record_relationship_type_id`, `note`), saved and deleted through `relationshipResource`. Content A relates to content B by the type's name, B to A by its inverse name. `sideOf(contentId)` says which end an entry is, and `setEnds(contentId, side, otherContentId)` sets both.
 
 `useContentRelationshipsQuery(contentId)` is an entry's list (TanStack, key `contentRecordRelationshipQueryKeys.relationships(contentId)`). An add, save or remove marks every entry's list stale (`allRelationships()`), since it changes two.

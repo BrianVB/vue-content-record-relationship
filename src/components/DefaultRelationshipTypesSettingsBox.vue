@@ -171,9 +171,7 @@ const valueErrors = computed(() => defaultRelationshipTypesDataModel.getErrors('
         <Message v-else-if="loadError" severity="error" variant="simple">
             Could not load the settings: {{ loadError }}
         </Message>
-        <p
-            v-else-if="relationshipTypeOptions.length === 1"
-            class="m-0 text-muted-color">
+        <p v-else-if="relationshipTypeOptions.length === 1" class="m-0 text-muted-color">
             There are no relationship types yet.
             <RouterLink :to="relationshipTypeRoute()">Add one</RouterLink>
             to relate entries.

@@ -61,8 +61,6 @@ interface OtherContent {
     id: number;
     type: string;
     name: string;
-    /** What the server calls its type, for a type the app doesn't register */
-    typeLabel: string;
 }
 
 /**
@@ -77,11 +75,15 @@ const otherContent = ref<OtherContent | null>(props.contentRelationship?.otherCo
 
 /**
  * @param type A content type's ID
- * @param fallback What the server calls it
- * @returns The registered type's label, or the fallback
+ * @returns The registered type's label, or "Content" for a type the app doesn't register
  */
-const typeLabelOf = (type: string, fallback: string) =>
-    contentContext.getType(type)?.label ?? fallback;
+const typeLabelOf = (type: string) => contentContext.getType(type)?.label ?? 'Content';
+
+/**
+ * @param type A content type's ID
+ * @returns Its icon, shown in its badge, or none for a type that isn't registered
+ */
+const typeIconOf = (type: string) => contentContext.getType(type)?.icon;
 
 /**
  * Sets the entries at both ends, from the side and the other entry.
@@ -182,7 +184,6 @@ const suggestions = computed<OtherContent[]>(() => {
             id: record.id,
             type: record.type ?? '',
             name: record.name ?? '',
-            typeLabel: typeLabelOf(record.type ?? '', record.type ?? ''),
         }));
 });
 
@@ -327,7 +328,8 @@ const errors = computed(() =>
                     class="content-relationship-form__badge shrink-0"
                     :class="`content-relationship-form__badge--${otherContent.type}`"
                     severity="secondary"
-                    :value="typeLabelOf(otherContent.type, otherContent.typeLabel)" />
+                    :icon="typeIconOf(otherContent.type)"
+                    :value="typeLabelOf(otherContent.type)" />
                 <RouterLink
                     class="content-relationship-form__name truncate italic"
                     :to="contentRoute(otherContent.type, 'update', { id: otherContent.id })"
@@ -355,7 +357,10 @@ const errors = computed(() =>
                 @option-select="event => chooseOtherContent(event.value)">
                 <template #option="{ option }">
                     <span class="content-relationship-form__option inline-flex items-center gap-2">
-                        <Tag severity="secondary" :value="option.typeLabel" />
+                        <Tag
+                            severity="secondary"
+                            :icon="typeIconOf(option.type)"
+                            :value="typeLabelOf(option.type)" />
                         {{ option.name }}
                     </span>
                 </template>

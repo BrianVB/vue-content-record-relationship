@@ -65,8 +65,6 @@ export interface RelatedContent {
     id: number;
     /** Its content type's ID */
     type: string;
-    /** Its content type's plural label, as the server knows it */
-    typeLabel: string;
     name: string;
 }
 
