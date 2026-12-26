@@ -4,6 +4,10 @@
     "private": true,
     "description": "How content relates to other content in Vue apps: the content form's Related Content box, which relationship types are offered for which content (conditional settings, matched as the server does) and the default type per content type, with their settings boxes on the content settings page, whatever keeps the settings.",
     "type": "module",
+    "sideEffects": [
+        "*.css",
+        "*.scss"
+    ],
     "exports": {
         ".": "./src/index.ts",
         "./source.css": "./src/styles/source.css"
