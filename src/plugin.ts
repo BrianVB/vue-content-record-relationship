@@ -47,6 +47,7 @@ export interface ContentRecordRelationshipPluginOptions {
 const formEntries: BlockEntries<ContentFormScope> = {
     'related-content-box': {
         component: ContentRelationshipsBox,
+        label: 'Related Content',
         props: scope => ({
             contentDataModel: scope.contentDataModel,
             contentType: scope.contentType,
