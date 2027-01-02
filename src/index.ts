@@ -4,6 +4,8 @@ export { default as ContentRelationshipTypeSettingsBox } from './components/Cont
 export { default as DefaultRelationshipTypesSettingsBox } from './components/DefaultRelationshipTypesSettingsBox.vue';
 export {
     CONTENT_RECORD_RELATIONSHIP_INJECTION_KEY,
+    CONTENT_RELATIONSHIP_TYPE_SETTINGS_KEY,
+    DEFAULT_RELATIONSHIP_TYPES_KEY,
     getContentRecordRelationshipContext,
     useContentRecordRelationshipContext,
 } from './context';

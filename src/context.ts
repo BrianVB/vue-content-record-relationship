@@ -17,6 +17,19 @@ import type {
 // ~ The plugin's context, apart from the plugin, which imports the components that use it
 
 /**
+ * The key the relationship type settings are kept at, wherever a storage package keeps them (user
+ * meta, a site option), as yii2-content-record-relationship's
+ * `AbstractContentRelationshipTypeHelper::KEY`.
+ */
+export const CONTENT_RELATIONSHIP_TYPE_SETTINGS_KEY = 'content/relationshipTypes';
+
+/**
+ * The key the default relationship types are kept at, wherever a storage package keeps them, as
+ * yii2-content-record-relationship's `AbstractContentRelationshipTypeHelper::DEFAULT_KEY`.
+ */
+export const DEFAULT_RELATIONSHIP_TYPES_KEY = 'content/defaultRelationshipIdForContentType';
+
+/**
  * The content record relationship context.
  */
 export interface ContentRecordRelationshipContext {

@@ -24,8 +24,8 @@ The relationships are at `/content-record-relationship/api/v1/content-relationsh
 
 ## The settings
 
-- `content/relationshipTypes` is a list of conditional settings (vue-conditional-settings), one per relationship type: `{ relationshipTypeId, conditions }`. With nothing saved every type is offered; otherwise a type is offered for the content its conditions match (or all content, without conditions), so content no setting matches is offered none.
-- `content/defaultRelationshipIdForContentType` is the default type of each content type, by its ID: `{ "journal": 5 }`. A content type without one is left out.
+- `content/relationshipTypes` (`CONTENT_RELATIONSHIP_TYPE_SETTINGS_KEY`) is a list of conditional settings (vue-conditional-settings), one per relationship type: `{ relationshipTypeId, conditions }`. With nothing saved every type is offered; otherwise a type is offered for the content its conditions match (or all content, without conditions), so content no setting matches is offered none.
+- `content/defaultRelationshipIdForContentType` (`DEFAULT_RELATIONSHIP_TYPES_KEY`) is the default type of each content type, by its ID: `{ "journal": 5 }`. A content type without one is left out.
 
 Matched as the server does:
 
@@ -42,12 +42,12 @@ const contentRecordRelationshipContext = getContentRecordRelationshipContext(app
 const userMetaContext = getUserMetaContext(app);
 contentRecordRelationshipContext.setContentRelationshipTypeSettingsDataModel(() =>
     userMetaContext.createUserMetaDataModel<ContentRelationshipTypeSetting[]>(
-        'content/relationshipTypes'
+        CONTENT_RELATIONSHIP_TYPE_SETTINGS_KEY
     )
 );
 contentRecordRelationshipContext.setDefaultRelationshipTypesDataModel(() =>
     userMetaContext.createUserMetaDataModel<DefaultRelationshipTypeIds>(
-        'content/defaultRelationshipIdForContentType'
+        DEFAULT_RELATIONSHIP_TYPES_KEY
     )
 );
 ```
